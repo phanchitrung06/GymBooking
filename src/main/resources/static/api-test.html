@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GymBooking API Test</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #1f2933;
+      --muted: #697586;
+      --line: #d9dee7;
+      --accent: #176b87;
+      --accent-dark: #0f4f64;
+      --ok: #147d4d;
+      --bad: #b42318;
+      --warn: #9a6700;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: #10232e;
+      color: #f8fafc;
+      padding: 22px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      color: #b6c2cf;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 22px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav button {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: #e9eef5;
+      background: transparent;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav button.active {
+      background: #e9f3f7;
+      color: #10232e;
+      font-weight: 700;
+    }
+
+    .main {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 6px;
+      background: var(--accent);
+      color: white;
+      padding: 10px 13px;
+      cursor: pointer;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn.secondary {
+      background: #e8edf2;
+      color: #1f2933;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .endpoint {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    .method {
+      border-radius: 4px;
+      padding: 4px 7px;
+      min-width: 58px;
+      text-align: center;
+      font-weight: 700;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .GET { background: #1668a6; }
+    .POST { background: #147d4d; }
+    .PUT { background: #9a6700; }
+    .DELETE { background: #b42318; }
+
+    .path {
+      overflow-wrap: anywhere;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .response {
+      background: #0f1720;
+      color: #d7e1ea;
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 320px;
+      overflow: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .status {
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.bad { color: var(--bad); }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+
+      .nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .grid, .topbar, .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const groups = {
+      Auth: [
+        {
+          title: "Login",
+          method: "POST",
+          path: "/auth/login",
+          fields: [
+            ["email", "email", "a@gmail.com"],
+            ["password", "text", "123456"]
+          ],
+          body: (v) => ({ email: v.email, password: v.password })
+        },
+        {
+          title: "Register",
+          method: "POST",
+          path: "/auth/register",
+          fields: [
+            ["name", "text", "Nguyen Van Test"],
+            ["email", "email", "test@gym.com"],
+            ["password", "text", "123456"],
+            ["role", "text", "user"]
+          ],
+          body: (v) => ({ name: v.name, email: v.email, password: v.password, role: v.role })
+        }
+      ],
+      Users: [
+        { title: "Get all users", method: "GET", path: "/users/read" },
+        { title: "Get user by id", method: "GET", path: "/users/read/{id}", fields: [["id", "number", "1"]] },
+        {
+          title: "Create user",
+          method: "POST",
+          path: "/users/create",
+          fields: [
+            ["id", "number", "10"],
+            ["name", "text", "User Test"],
+            ["email", "email", "user10@gym.com"],
+            ["password", "text", "123456"],
+            ["ngaytao", "date", "2026-05-27"],
+            ["role", "text", "user"]
+          ],
+          body: (v) => ({ id: Number(v.id), name: v.name, email: v.email, password: v.password, ngaytao: v.ngaytao, role: v.role })
+        },
+        {
+          title: "Update user",
+          method: "PUT",
+          path: "/users/update/{id}",
+          fields: [
+            ["id", "number", "10"],
+            ["name", "text", "User Updated"],
+            ["email", "email", "user10@gym.com"],
+            ["password", "text", "123456"],
+            ["ngaytao", "date", "2026-05-27"],
+            ["role", "text", "user"]
+          ],
+          body: (v) => ({ name: v.name, email: v.email, password: v.password, ngaytao: v.ngaytao, role: v.role })
+        },
+        { title: "Delete user", method: "DELETE", path: "/users/delete/{id}", fields: [["id", "number", "10"]] }
+      ],
+      Trainer: [
+        { title: "Get all trainers", method: "GET", path: "/trainer/read" },
+        { title: "Get trainer by id", method: "GET", path: "/trainer/read/{id}", fields: [["id", "number", "1"]] },
+        {
+          title: "Create trainer",
+          method: "POST",
+          path: "/trainer/create",
+          fields: [
+            ["id", "number", "10"],
+            ["user_id", "number", "1"],
+            ["exp", "text", "3 years"],
+            ["giatien", "number", "250000"]
+          ],
+          body: (v) => ({ id: Number(v.id), user_id: Number(v.user_id), exp: v.exp, giatien: Number(v.giatien) })
+        },
+        {
+          title: "Update trainer",
+          method: "PUT",
+          path: "/trainer/update/{id}",
+          fields: [
+            ["id", "number", "10"],
+            ["user_id", "number", "1"],
+            ["exp", "text", "5 years"],
+            ["giatien", "number", "300000"]
+          ],
+          body: (v) => ({ user_id: Number(v.user_id), exp: v.exp, giatien: Number(v.giatien) })
+        },
+        { title: "Delete trainer", method: "DELETE", path: "/trainer/delete/{id}", fields: [["id", "number", "10"]] }
+      ],
+      Schedule: [
+        { title: "Get all schedules", method: "GET", path: "/schedule/read" },
+        { title: "Get schedule by id", method: "GET", path: "/schedule/read/{id}", fields: [["id", "number", "1"]] },
+        {
+          title: "Create schedule",
+          method: "POST",
+          path: "/schedule/create",
+          fields: [
+            ["trainerId", "number", "1"],
+            ["startTime", "datetime-local", "2026-05-27T09:00"],
+            ["endTime", "datetime-local", "2026-05-27T10:00"],
+            ["status", "text", "available"]
+          ],
+          body: (v) => ({ trainerId: Number(v.trainerId), startTime: normalizeDateTime(v.startTime), endTime: normalizeDateTime(v.endTime), status: v.status })
+        },
+        {
+          title: "Create available slot",
+          method: "POST",
+          path: "/schedule/create/{trainerId}",
+          fields: [
+            ["trainerId", "number", "1"],
+            ["startTime", "datetime-local", "2026-05-27T11:00"],
+            ["endTime", "datetime-local", "2026-05-27T12:00"]
+          ],
+          body: (v) => ({ startTime: normalizeDateTime(v.startTime), endTime: normalizeDateTime(v.endTime) })
+        },
+        { title: "Trainer schedules", method: "GET", path: "/schedule/trainer/{trainerId}", fields: [["trainerId", "number", "1"]] },
+        { title: "Available slots", method: "GET", path: "/schedule/trainer/{trainerId}/available", fields: [["trainerId", "number", "1"]] },
+        { title: "Booked slots", method: "GET", path: "/schedule/trainer/{trainerId}/booked", fields: [["trainerId", "number", "1"]] },
+        {
+          title: "Update schedule status",
+          method: "PUT",
+          path: "/schedule/updateStatus/{scheduleId}?status={status}",
+          fields: [["scheduleId", "number", "1"], ["status", "text", "available"]]
+        },
+        {
+          title: "Check conflict",
+          method: "GET",
+          path: "/schedule/check-conflict/{trainerId}?startTime={startTime}&endTime={endTime}",
+          fields: [
+            ["trainerId", "number", "1"],
+            ["startTime", "datetime-local", "2026-05-27T09:00"],
+            ["endTime", "datetime-local", "2026-05-27T10:00"]
+          ],
+          encodeValues: true
+        },
+        { title: "Delete schedule", method: "DELETE", path: "/schedule/delete/{id}", fields: [["id", "number", "10"]] }
+      ],
+      Booking: [
+        { title: "Get all bookings", method: "GET", path: "/booking/read" },
+        { title: "Get booking by id", method: "GET", path: "/booking/read/{id}", fields: [["id", "number", "1"]] },
+        {
+          title: "Create booking",
+          method: "POST",
+          path: "/booking/create",
+          fields: [
+            ["userId", "number", "1"],
+            ["scheduleId", "number", "1"],
+            ["status", "text", "confirmed"],
+            ["createdAt", "date", "2026-05-27"]
+          ],
+          body: (v) => ({ userId: Number(v.userId), scheduleId: Number(v.scheduleId), status: v.status, createdAt: v.createdAt })
+        },
+        {
+          title: "Reserve slot",
+          method: "POST",
+          path: "/booking/reserve/{userId}/{scheduleId}",
+          fields: [["userId", "number", "1"], ["scheduleId", "number", "1"]]
+        },
+        { title: "Bookings by user", method: "GET", path: "/booking/user/{userId}", fields: [["userId", "number", "1"]] },
+        { title: "Bookings by schedule", method: "GET", path: "/booking/schedule/{scheduleId}", fields: [["scheduleId", "number", "1"]] },
+        { title: "Cancel booking", method: "PUT", path: "/booking/cancel/{bookingId}", fields: [["bookingId", "number", "1"]] },
+        {
+          title: "Update booking",
+          method: "PUT",
+          path: "/booking/update/{id}",
+          fields: [
+            ["id", "number", "1"],
+            ["userId", "number", "1"],
+            ["scheduleId", "number", "1"],
+            ["status", "text", "cancelled"],
+            ["createdAt", "date", "2026-05-27"]
+          ],
+          body: (v) => ({ userId: Number(v.userId), scheduleId: Number(v.scheduleId), status: v.status, createdAt: v.createdAt })
+        },
+        { title: "Delete booking", method: "DELETE", path: "/booking/delete/{id}", fields: [["id", "number", "10"]] }
+      ],
+      Manual: [
+        {
+          title: "Custom request",
+          method: "GET",
+          path: "/users/read",
+          manual: true,
+          fields: [["method", "text", "GET"], ["path", "text", "/users/read"]]
+        }
+      ]
+    };
+
+    function normalizeDateTime(value) {
+      return value && value.length === 16 ? `${value}:00` : value;
+    }
+
+    function buildInitialValues(endpoint) {
+      return Object.fromEntries((endpoint.fields || []).map(([name, type, value]) => [name, value || ""]));
+    }
+
+    function compilePath(path, values, encodeValues) {
+      return path.replace(/\{([^}]+)\}/g, (_, key) => {
+        const value = key.includes("Time") ? normalizeDateTime(values[key]) : values[key];
+        return encodeValues ? encodeURIComponent(value) : value;
+      });
+    }
+
+    function pretty(data) {
+      if (!data) {
+        return "";
+      }
+      try {
+        return JSON.stringify(JSON.parse(data), null, 2);
+      } catch {
+        return data;
+      }
+    }
+
+    function EndpointCard({ endpoint, baseUrl, onResult }) {
+      const [values, setValues] = React.useState(buildInitialValues(endpoint));
+      const [manualBody, setManualBody] = React.useState("{\n\n}");
+      const [busy, setBusy] = React.useState(false);
+
+      React.useEffect(() => {
+        setValues(buildInitialValues(endpoint));
+        setManualBody("{\n\n}");
+      }, [endpoint.title]);
+
+      async function send() {
+        setBusy(true);
+        const started = performance.now();
+        try {
+          const method = endpoint.manual ? values.method.toUpperCase() : endpoint.method;
+          const rawPath = endpoint.manual ? values.path : endpoint.path;
+          const path = compilePath(rawPath, values, endpoint.encodeValues);
+          const url = `${baseUrl.replace(/\/$/, "")}${path}`;
+          const options = { method, headers: {} };
+          let requestBody = null;
+
+          if (endpoint.manual && !["GET", "DELETE"].includes(method) && manualBody.trim()) {
+            requestBody = JSON.parse(manualBody);
+          } else if (endpoint.body) {
+            requestBody = endpoint.body(values);
+          }
+
+          if (requestBody) {
+            options.headers["Content-Type"] = "application/json";
+            options.body = JSON.stringify(requestBody);
+          }
+
+          const response = await fetch(url, options);
+          const text = await response.text();
+          const elapsed = Math.round(performance.now() - started);
+          onResult({
+            ok: response.ok,
+            status: response.status,
+            method,
+            url,
+            elapsed,
+            body: pretty(text),
+            requestBody
+          });
+        } catch (error) {
+          onResult({
+            ok: false,
+            status: "ERR",
+            method: endpoint.method,
+            url: "",
+            elapsed: Math.round(performance.now() - started),
+            body: error.message
+          });
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      return (
+        <section className={endpoint.manual ? "card wide" : "card"}>
+          <h2>{endpoint.title}</h2>
+          <div className="endpoint">
+            <span className={`method ${endpoint.method}`}>{endpoint.method}</span>
+            <span className="path">{endpoint.path}</span>
+          </div>
+
+          {endpoint.fields && (
+            <div className="form-grid">
+              {endpoint.fields.map(([name, type]) => (
+                <label key={name}>
+                  {name}
+                  <input
+                    type={type}
+                    value={values[name] || ""}
+                    onChange={(event) => setValues({ ...values, [name]: event.target.value })}
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+
+          {endpoint.manual && (
+            <label>
+              JSON body
+              <textarea value={manualBody} onChange={(event) => setManualBody(event.target.value)} />
+            </label>
+          )}
+
+          <div className="actions">
+            <button className="btn" onClick={send} disabled={busy}>
+              {busy ? "Sending..." : "Send"}
+            </button>
+            <button className="btn secondary" onClick={() => setValues(buildInitialValues(endpoint))}>
+              Reset
+            </button>
+          </div>
+        </section>
+      );
+    }
+
+    function App() {
+      const [group, setGroup] = React.useState("Booking");
+      const [baseUrl, setBaseUrl] = React.useState(window.location.origin);
+      const [result, setResult] = React.useState({
+        ok: true,
+        status: "READY",
+        method: "",
+        url: "",
+        elapsed: 0,
+        body: "Chon mot chuc nang va bam Send."
+      });
+
+      return (
+        <div className="app">
+          <aside className="sidebar">
+            <div className="brand">GymBooking API</div>
+            <div className="sub">UI test nhanh cac endpoint dang co trong project.</div>
+            <nav className="nav">
+              {Object.keys(groups).map((name) => (
+                <button key={name} className={group === name ? "active" : ""} onClick={() => setGroup(name)}>
+                  {name}
+                </button>
+              ))}
+            </nav>
+          </aside>
+
+          <main className="main">
+            <div className="topbar">
+              <label>
+                Base URL
+                <input value={baseUrl} onChange={(event) => setBaseUrl(event.target.value)} />
+              </label>
+              <div className={`status ${result.ok ? "ok" : "bad"}`}>
+                {result.method} {result.status} {result.elapsed ? `${result.elapsed}ms` : ""}
+              </div>
+            </div>
+
+            <div className="grid">
+              {groups[group].map((endpoint) => (
+                <EndpointCard key={`${group}-${endpoint.title}`} endpoint={endpoint} baseUrl={baseUrl} onResult={setResult} />
+              ))}
+            </div>
+
+            <section className="card wide">
+              <h2>Response</h2>
+              <div className="endpoint">
+                <span className={`method ${result.method}`}>{result.method || "INFO"}</span>
+                <span className="path">{result.url}</span>
+              </div>
+              <pre className="response">{result.requestBody ? `Request body:\n${JSON.stringify(result.requestBody, null, 2)}\n\nResponse:\n` : ""}{result.body}</pre>
+            </section>
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
