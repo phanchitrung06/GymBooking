@@ -17,9 +17,8 @@ public class Daoschedule implements Daointerface <schedule> {
     public schedule them(schedule sch)
     {
         try {
-            String sql = "insert into schedule values(?,?,?,?)";
-            jdbcTemplate.update(sql,  sch.getTrainerId(), sch.getStartTime(), sch.getEndTime(), sch.getStatus());
-
+            String sql = "insert into schedule (trainerId, startime, endtime, status) values(?,?,?,?)";
+            jdbcTemplate.update(sql, sch.getTrainerId(), sch.getStartTime(), sch.getEndTime(), sch.getStatus());
             return sch;
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -70,15 +69,15 @@ public class Daoschedule implements Daointerface <schedule> {
     {
         try {
             String sql = "select * from schedule where id=?";
-            List<schedule> result = jdbcTemplate.query(sql, new Object[]{id}, (rs, rowNum) ->
+            List<schedule> result = jdbcTemplate.query(sql, (rs, rowNum) ->
                     new schedule(
                             rs.getInt("id"),
                             rs.getInt("trainerId"),
-                            rs.getTimestamp("startTime").toLocalDateTime(),
-                            rs.getTimestamp("endTime").toLocalDateTime(),
+                            rs.getTimestamp("startime").toLocalDateTime(),
+                            rs.getTimestamp("endtime").toLocalDateTime(),
                             rs.getString("status")
 
-                    )
+                    ), id
             );
             return result.isEmpty() ? null : result.get(0);
         } catch (Exception e) {

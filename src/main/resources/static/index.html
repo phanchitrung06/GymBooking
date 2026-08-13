@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymBooking – Đặt Lịch Tập Chuyên Nghiệp</title>
+  <meta name="description" content="GymBooking – Nền tảng đặt lịch tập gym với huấn luyện viên chuyên nghiệp. Bắt đầu hành trình chinh phục sức khỏe ngay hôm nay!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">GYM<span class="logo-accent">BOOKING</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="nav-link active">Trang Chủ</a></li>
+        <li><a href="#features" class="nav-link">Dịch Vụ</a></li>
+        <li><a href="#trainers" class="nav-link">HLV</a></li>
+        <li><a href="#schedule" class="nav-link">Lịch Tập</a></li>
+        <li><a href="#contact" class="nav-link">Liên Hệ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="auth.html" class="btn btn-outline" id="loginBtn">Đăng Nhập</a>
+        <a href="auth.html?tab=register" class="btn btn-primary" id="registerBtn">Đăng Ký</a>
+        <div class="user-menu" id="userMenu" style="display:none">
+          <span class="user-name" id="userName"></span>
+          <button class="btn btn-outline btn-sm" id="logoutBtn">Đăng Xuất</button>
+        </div>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero" id="home">
+    <div class="hero-bg">
+      <img src="images/gym_hero.png" alt="Gym Hero" class="hero-image" />
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-particles" id="particles"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        <span>Nền Tảng Đặt Lịch #1 Việt Nam</span>
+      </div>
+      <h1 class="hero-title">
+        CHINH PHỤC<br />
+        <span class="hero-title-accent">GIỚI HẠN</span><br />
+        CỦA BẠN
+      </h1>
+      <p class="hero-subtitle">
+        Đặt lịch tập với huấn luyện viên hàng đầu. Theo dõi tiến trình. Đạt mục tiêu.
+        <br />Tất cả chỉ trong một nền tảng.
+      </p>
+      <div class="hero-cta">
+        <a href="auth.html?tab=register" class="btn btn-fire btn-lg">
+          <span>Bắt Đầu Ngay</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#features" class="btn btn-ghost btn-lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16"/></svg>
+          <span>Xem Thêm</span>
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num" data-target="500">0</span><span class="stat-unit">+</span>
+          <span class="stat-label">Thành Viên</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num" data-target="50">0</span><span class="stat-unit">+</span>
+          <span class="stat-label">HLV Chuyên Nghiệp</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num" data-target="98">0</span><span class="stat-unit">%</span>
+          <span class="stat-label">Hài Lòng</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-indicator">
+        <div class="scroll-dot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES SECTION -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Dịch Vụ Của Chúng Tôi</span>
+        <h2 class="section-title">TẠI SAO CHỌN <span class="text-accent">GYMBOOKING?</span></h2>
+        <p class="section-desc">Chúng tôi cung cấp trải nghiệm tập luyện đẳng cấp với công nghệ tiên tiến nhất</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card" data-aos="fade-up" data-delay="0">
+          <div class="feature-icon">🔥</div>
+          <h3>Đặt Lịch Tức Thì</h3>
+          <p>Chọn huấn luyện viên yêu thích và đặt lịch trong vài giây. Xác nhận ngay lập tức.</p>
+          <div class="feature-glow"></div>
+        </div>
+        <div class="feature-card" data-aos="fade-up" data-delay="100">
+          <div class="feature-icon">💪</div>
+          <h3>HLV Đẳng Cấp</h3>
+          <p>Đội ngũ huấn luyện viên được chứng nhận quốc tế với nhiều năm kinh nghiệm.</p>
+          <div class="feature-glow"></div>
+        </div>
+        <div class="feature-card" data-aos="fade-up" data-delay="200">
+          <div class="feature-icon">📊</div>
+          <h3>Theo Dõi Tiến Trình</h3>
+          <p>Dashboard cá nhân hóa giúp bạn theo dõi từng bước tiến trong hành trình tập luyện.</p>
+          <div class="feature-glow"></div>
+        </div>
+        <div class="feature-card" data-aos="fade-up" data-delay="300">
+          <div class="feature-icon">⏰</div>
+          <h3>Lịch Linh Hoạt</h3>
+          <p>Tập luyện theo lịch của bạn. Sáng sớm, buổi chiều hay tối đều có thể.</p>
+          <div class="feature-glow"></div>
+        </div>
+        <div class="feature-card" data-aos="fade-up" data-delay="400">
+          <div class="feature-icon">🛡️</div>
+          <h3>An Toàn & Bảo Mật</h3>
+          <p>Thông tin cá nhân được bảo mật tuyệt đối với công nghệ mã hóa hiện đại.</p>
+          <div class="feature-glow"></div>
+        </div>
+        <div class="feature-card" data-aos="fade-up" data-delay="500">
+          <div class="feature-icon">🎯</div>
+          <h3>Mục Tiêu Rõ Ràng</h3>
+          <p>Thiết lập và đạt được mục tiêu thể hình với sự hỗ trợ của HLV chuyên nghiệp.</p>
+          <div class="feature-glow"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCHEDULE SECTION -->
+  <section class="schedule-section" id="schedule">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Đặt Lịch Ngay</span>
+        <h2 class="section-title">LỊCH TẬP <span class="text-accent">KHẢ DỤNG</span></h2>
+        <p class="section-desc">Chọn slot phù hợp với lịch trình của bạn</p>
+      </div>
+      <div class="schedule-filter">
+        <input type="number" id="trainerIdInput" placeholder="Nhập ID huấn luyện viên..." class="schedule-input" min="1" />
+        <button class="btn btn-fire" id="loadScheduleBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Tìm Lịch Trống
+        </button>
+      </div>
+      <div class="schedule-grid" id="scheduleGrid">
+        <div class="schedule-placeholder">
+          <div class="placeholder-icon">📅</div>
+          <p>Nhập ID huấn luyện viên để xem lịch trống</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAINERS SECTION -->
+  <section class="trainers-section" id="trainers">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Đội Ngũ</span>
+        <h2 class="section-title">HLV <span class="text-accent">CHUYÊN NGHIỆP</span></h2>
+        <p class="section-desc">Được đào tạo bài bản, tận tâm với từng học viên</p>
+      </div>
+      <div class="trainers-grid" id="trainersGrid">
+        <div class="trainer-card-skeleton"></div>
+        <div class="trainer-card-skeleton"></div>
+        <div class="trainer-card-skeleton"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA SECTION -->
+  <section class="cta-section">
+    <div class="cta-glow"></div>
+    <div class="container">
+      <div class="cta-content">
+        <h2 class="cta-title">SẴN SÀNG <span class="text-accent">THAY ĐỔI?</span></h2>
+        <p class="cta-desc">Tham gia cùng hàng trăm thành viên đang thay đổi cuộc sống mỗi ngày tại GymBooking</p>
+        <a href="auth.html?tab=register" class="btn btn-fire btn-xl">
+          <span>Đăng Ký Miễn Phí</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT SECTION -->
+  <section class="contact-section" id="contact">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-info">
+          <h2 class="contact-title">LIÊN HỆ <span class="text-accent">CHÚNG TÔI</span></h2>
+          <p class="contact-desc">Chúng tôi luôn sẵn sàng hỗ trợ bạn 24/7</p>
+          <div class="contact-items">
+            <div class="contact-item">
+              <div class="contact-icon">📍</div>
+              <div>
+                <strong>Địa Chỉ</strong>
+                <p>123 Đường Thể Thao, Q.1, TP.HCM</p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">📞</div>
+              <div>
+                <strong>Điện Thoại</strong>
+                <p>0972 151 521</p>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-icon">✉️</div>
+              <div>
+                <strong>Email</strong>
+                <p>support@gymbooking.vn</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="contact-form-wrap">
+          <form class="contact-form" id="contactForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contactName">Họ & Tên</label>
+                <input type="text" id="contactName" placeholder="Nguyễn Văn A" />
+              </div>
+              <div class="form-group">
+                <label for="contactEmail">Email</label>
+                <input type="email" id="contactEmail" placeholder="email@example.com" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="contactMsg">Tin Nhắn</label>
+              <textarea id="contactMsg" rows="4" placeholder="Nhập tin nhắn của bạn..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-fire btn-block">Gửi Tin Nhắn</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-logo">
+            <span class="logo-icon">⚡</span>
+            <span class="logo-text">GYM<span class="logo-accent">BOOKING</span></span>
+          </a>
+          <p>Nền tảng đặt lịch tập gym hàng đầu Việt Nam. Chinh phục giới hạn cùng chúng tôi.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Nhanh</h4>
+          <ul>
+            <li><a href="#home">Trang Chủ</a></li>
+            <li><a href="#features">Dịch Vụ</a></li>
+            <li><a href="#trainers">HLV</a></li>
+            <li><a href="#schedule">Lịch Tập</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Tài Khoản</h4>
+          <ul>
+            <li><a href="auth.html">Đăng Nhập</a></li>
+            <li><a href="auth.html?tab=register">Đăng Ký</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Liên Hệ</h4>
+          <ul>
+            <li><a href="tel:0972151521">0972 151 521</a></li>
+            <li><a href="mailto:support@gymbooking.vn">support@gymbooking.vn</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 GymBooking. All rights reserved.</p>
+        <p>Made with ❤️ for fitness lovers</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

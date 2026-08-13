@@ -19,8 +19,8 @@ public class Daotrainer implements Daointerface<trainer> {
 
         try {
 
-            String sql = "insert into trainer values(?,?,?,?)";
-            jdbcTemplate.update(sql, traine.getId(), traine.getUser_id(), traine.getExp(), traine.getGiatien());
+            String sql = "insert into trainer (user_id, exp, giatien) values(?,?,?)";
+            jdbcTemplate.update(sql, traine.getUser_id(), traine.getExp(), traine.getGiatien());
             return traine;
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -70,14 +70,14 @@ public class Daotrainer implements Daointerface<trainer> {
     {
         try {
             String sql = "select * from trainer where id=?";
-            List<trainer> result = jdbcTemplate.query(sql, new Object[]{id}, (rs, rowNum) ->
+            List<trainer> result = jdbcTemplate.query(sql, (rs, rowNum) ->
                     new trainer(
                             rs.getInt("id"),
                             rs.getInt("user_id"),
                             rs.getString("exp"),
                             rs.getFloat("giatien")
 
-                    )
+                    ), id
             );
             return result.isEmpty() ? null : result.get(0);
         } catch (Exception e) {
@@ -89,14 +89,14 @@ public class Daotrainer implements Daointerface<trainer> {
     {
         try {
             String sql = "select * from trainer where user_id=?";
-            List<trainer> result = jdbcTemplate.query(sql, new Object[]{userId}, (rs, rowNum) ->
+            List<trainer> result = jdbcTemplate.query(sql, (rs, rowNum) ->
                     new trainer(
                             rs.getInt("id"),
                             rs.getInt("user_id"),
                             rs.getString("exp"),
                             rs.getFloat("giatien")
 
-                    )
+                    ), userId
             );
             return result.isEmpty() ? null : result.get(0);
         } catch (Exception e) {

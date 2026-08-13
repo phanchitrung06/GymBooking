@@ -15,27 +15,33 @@ public class CreateSlotRequest
 
     public CreateSlotRequest() {
     }
-    void CreateSlotRequest(int trainerId, LocalDateTime startTime, LocalDateTime endTime) {
+    public CreateSlotRequest(int trainerId, LocalDateTime startTime, LocalDateTime endTime) {
         this.trainerId = trainerId;
         this.startTime = startTime;
         this.endTime = endTime;
     }
-    void setTrainerId(int trainerId) {
+
+    public void setTrainerId(int trainerId) {
         this.trainerId = trainerId;
     }
-    void setStartTime(LocalDateTime startTime) {
+
+    public void setStartTime(LocalDateTime startTime) {
         this.startTime = startTime;
     }
-    void setEndTime(LocalDateTime endTime) {
+
+    public void setEndTime(LocalDateTime endTime) {
         this.endTime = endTime;
     }
-    int getTrainerId() {
+
+    public int getTrainerId() {
         return trainerId;
     }
-    LocalDateTime getStartTime() {
+
+    public LocalDateTime getStartTime() {
         return startTime;
     }
-    LocalDateTime getEndTime() {
+
+    public LocalDateTime getEndTime() {
         return endTime;
     }
 

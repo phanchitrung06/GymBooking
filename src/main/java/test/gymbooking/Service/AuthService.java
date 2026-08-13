@@ -76,20 +76,10 @@ public class AuthService {
             );
         }
 
-        // Generate new ID (get max ID and add 1)
-        List<users> allUsers = usersDao.getAll();
-        int newId = 1;
-        if (allUsers != null && !allUsers.isEmpty()) {
-            newId = allUsers.stream()
-                    .mapToInt(users::getId)
-                    .max()
-                    .orElse(0) + 1;
-        }
-
-        // Create new user
+        // Create new user (DB auto-generates ID)
         Date today = new Date(System.currentTimeMillis());
         users newUser = new users(
-                newId,
+                0,
                 request.getName(),
                 request.getEmail(),
                 request.getPassword(),

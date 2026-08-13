@@ -33,19 +33,19 @@ public class SlotResponse
     public String getStatus() {
         return status;
     }
-    void setId(int id) {
+    public void setId(int id) {
         this.id = id;
     }
-    void setTrainerId(int trainerId) {
+    public void setTrainerId(int trainerId) {
         this.trainerId = trainerId;
     }
-    void setStartTime(LocalDateTime startTime) {
+    public void setStartTime(LocalDateTime startTime) {
         this.startTime = startTime;
     }
-    void setEndTime(LocalDateTime endTime) {
+    public void setEndTime(LocalDateTime endTime) {
         this.endTime = endTime;
     }
-    void setStatus(String status) {
+    public void setStatus(String status) {
         this.status = status;
     }
 

@@ -18,8 +18,8 @@ public class Daousers implements Daointerface <users> {
     public users them(users user)
     {
         try {
-            String sql = "insert into users values(?,?,?,?,?,?)";
-            jdbcTemplate.update(sql, user.getId(), user.getName(), user.getEmail(), user.getPassword(), user.getNgaytao(), user.getRole());
+            String sql = "insert into users (name, email, password, ngaytao, role) values(?,?,?,?,?)";
+            jdbcTemplate.update(sql, user.getName(), user.getEmail(), user.getPassword(), user.getNgaytao(), user.getRole());
             return user;
         } catch (Exception e) {
             throw new RuntimeException(e);
