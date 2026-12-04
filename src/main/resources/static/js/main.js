@@ -119,28 +119,6 @@ function formatDateTime(dt) {
   });
 })();
 
-/* ---- USER STATE ---- */
-function checkAuthState() {
-  const user = JSON.parse(localStorage.getItem('gymuser') || 'null');
-  const loginBtn  = document.getElementById('loginBtn');
-  const registerBtn = document.getElementById('registerBtn');
-  const userMenu  = document.getElementById('userMenu');
-  const userNameEl = document.getElementById('userName');
-
-  if (user?.name) {
-    loginBtn?.style && (loginBtn.style.display = 'none');
-    registerBtn?.style && (registerBtn.style.display = 'none');
-    if (userMenu) userMenu.style.display = 'flex';
-    if (userNameEl) userNameEl.textContent = `Xin chào, ${user.name}`;
-  }
-
-  document.getElementById('logoutBtn')?.addEventListener('click', () => {
-    localStorage.removeItem('gymuser');
-    location.reload();
-  });
-}
-checkAuthState();
-
 /* ---- LOAD TRAINERS ---- */
 async function loadTrainers() {
   const grid = document.getElementById('trainersGrid');
@@ -243,8 +221,7 @@ async function loadAvailableSlots(trainerId) {
 async function bookSlot(scheduleId) {
   const user = JSON.parse(localStorage.getItem('gymuser') || 'null');
   if (!user?.userId) {
-    showToast('Vui lòng đăng nhập để đặt lịch!', 'error');
-    setTimeout(() => location.href = 'auth.html', 1500);
+    showToast('Tính năng đặt lịch hiện chưa hỗ trợ đăng nhập.', 'error');
     return;
   }
 

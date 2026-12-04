@@ -1,54 +1,58 @@
 package test.gymbooking.Service;
 
 import org.springframework.stereotype.Service;
-import test.gymbooking.Dao.Daobooking;
+import org.springframework.transaction.annotation.Transactional;
+import test.gymbooking.dto.BookingDto;
 import test.gymbooking.objects.booking;
 import test.gymbooking.objects.schedule;
+import test.gymbooking.repository.BookingRepository;
 
-import java.util.Date;
 import java.util.List;
 
 @Service
 public class bookingServices {
-    private final Daobooking dao;
+    private final BookingRepository repository;
     private final scheduleServices scheduleService;
 
-    public bookingServices(Daobooking dao, scheduleServices scheduleService) {
-        this.dao = dao;
+    public bookingServices(BookingRepository repository, scheduleServices scheduleService) {
+        this.repository = repository;
         this.scheduleService = scheduleService;
     }
 
-    public List<booking> getAll() {
-        return dao.getAll();
+    public List<BookingDto> getAll() {
+        return repository.findAll().stream().map(BookingDto::from).toList();
     }
 
-    public booking getbyId(int id) {
-        return dao.getbyId(id);
+    public BookingDto getbyId(int id) {
+        return BookingDto.from(repository.findById(id).orElse(null));
     }
 
-    public booking them(booking user) {
-        return dao.them(user);
+    public BookingDto them(booking user) {
+        user.setId(null);
+        return BookingDto.from(repository.save(user));
     }
 
-    public booking capnhat(int id, booking user) {
-        return dao.capnhat(id, user);
+    public BookingDto capnhat(int id, booking user) {
+        user.setId(id);
+        return BookingDto.from(repository.existsById(id) ? repository.save(user) : user);
     }
 
     public void xoa(int id) {
-        dao.xoa(id);
+        repository.deleteById(id);
     }
 
-    public List<booking> getByUserId(int userId) {
-        return dao.getByUserId(userId);
+    public List<BookingDto> getByUserId(int userId) {
+        return repository.findByUserId(userId).stream().map(BookingDto::from).toList();
     }
 
-    public List<booking> getByScheduleId(int scheduleId) {
-        return dao.getByScheduleId(scheduleId);
+    public List<BookingDto> getByScheduleId(int scheduleId) {
+        return repository.findByScheduleId(scheduleId).stream().map(BookingDto::from).toList();
     }
 
-    public booking createBooking(int userId, int scheduleId) {
+    @Transactional
+    public BookingDto createBooking(int userId, int scheduleId) {
         // Check if schedule exists and is available
-        schedule sch = scheduleService.getbyId(scheduleId);
+        schedule sch = scheduleService.getScheduleEntityById(scheduleId);
         if (sch == null) {
             throw new RuntimeException("Schedule not found");
         }
@@ -58,30 +62,31 @@ public class bookingServices {
 
         // Create booking
         booking newBooking = new booking(
-                0, // id will be auto-generated
+                null,
                 userId,
                 scheduleId,
                 "confirmed",
                 new java.sql.Date(System.currentTimeMillis())
         );
 
-        booking savedBooking = dao.them(newBooking);
+        booking savedBooking = repository.save(newBooking);
 
         // Update schedule status to booked
         scheduleService.updateSlotStatus(scheduleId, "booked");
 
-        return savedBooking;
+        return BookingDto.from(savedBooking);
     }
 
+    @Transactional
     public void cancelBooking(int bookingId) {
-        booking bk = dao.getbyId(bookingId);
+        booking bk = repository.findById(bookingId).orElse(null);
         if (bk == null) {
             throw new RuntimeException("Booking not found");
         }
 
         // Update booking status to cancelled
         bk.setStatus("cancelled");
-        dao.capnhat(bookingId, bk);
+        repository.save(bk);
 
         // Update schedule status back to available
         scheduleService.updateSlotStatus(bk.getScheduleId(), "available");

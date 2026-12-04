@@ -1,15 +1,33 @@
 package test.gymbooking.objects;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "trainer")
 public class trainer {
-    private int id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Integer id;
+
+    @Column(name = "user_id")
     private int user_id;
+
+    @Column(name = "exp")
     private String exp;
+
+    @Column(name = "giatien")
     private float giatien;
 
     public trainer() {
     }
 
-    public trainer(int id, int userId, String exp, float giatien) {
+    public trainer(Integer id, int userId, String exp, float giatien) {
         this.id=id;
         this.user_id=userId;
         this.exp=exp;
@@ -17,7 +35,7 @@ public class trainer {
     }
 
     //Get
-    public int getId() {
+    public Integer getId() {
         return id;
     }
     public int getUser_id() {
@@ -33,7 +51,7 @@ public class trainer {
     }
 
     // Set
-    public void setId(int id )
+    public void setId(Integer id )
     {
         this.id=id;
     }

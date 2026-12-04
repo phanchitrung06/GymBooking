@@ -1,46 +1,50 @@
 package test.gymbooking.Service;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-import test.gymbooking.Dao.Daousers;
+import test.gymbooking.dto.UserDto;
 import test.gymbooking.objects.users;
+import test.gymbooking.repository.UserRepository;
 
 import java.util.List;
 
 @Service
 public class usersServices {
-    private final Daousers dao;
+    private final UserRepository repository;
 
-    public usersServices(Daousers dao) {
-        this.dao = dao;
+    public usersServices(UserRepository repository) {
+        this.repository = repository;
     }
-    public List<users> getAll()
+    @Cacheable(value = "user", key = "'all'",unless = "#result==null")
+    public List<UserDto> getAll()
     {
-        return dao.getAll();
+        simulateDatabaseDelay(200);
+        return repository.findAll().stream().map(UserDto::from).toList();
     }
-    public users getbyId(int id)
+
+    public UserDto getbyId(int id)
     {
-        return dao.getbyId(id);
+        return UserDto.from(repository.findById(id).orElse(null));
     }
-    public users them(users user)
+    public UserDto them(users user)
     {
-        return dao.them(user);
+        user.setId(null);
+        return UserDto.from(repository.save(user));
     }
-    public users capnhat(int id,users user)
+    public UserDto capnhat(int id,users user)
     {
-        return dao.capnhat(id,user);
+        user.setId(id);
+        return UserDto.from(repository.existsById(id) ? repository.save(user) : user);
     }
     public void xoa(int id)
     {
-         dao.xoa(id);
+         repository.deleteById(id);
     }
-    public void login(String email,String password)
-    {
-       users u= dao.findbyemail(email);
-        if ( u== null) {
-            throw new RuntimeException("User not found");
-        }
-        if (!u.getPassword().equals(password)) {
-            throw new RuntimeException("Wrong password");
+    private void simulateDatabaseDelay(long milliseconds) {
+        try {
+            Thread.sleep(milliseconds);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 }

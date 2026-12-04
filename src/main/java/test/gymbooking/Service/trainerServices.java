@@ -1,39 +1,38 @@
 package test.gymbooking.Service;
 
 import org.springframework.stereotype.Service;
-import test.gymbooking.Dao.Daotrainer;
+import test.gymbooking.dto.TrainerDto;
 import test.gymbooking.objects.trainer;
+import test.gymbooking.repository.TrainerRepository;
 
 import java.util.List;
 @Service
 public class trainerServices {
-    private final Daotrainer dao;
+    private final TrainerRepository repository;
 
-    public trainerServices(Daotrainer dao) {
-        this.dao = dao;
+    public trainerServices(TrainerRepository repository) {
+        this.repository = repository;
     }
-    public List<trainer> getAll()
+    public List<TrainerDto> getAll()
     {
-        return dao.getAll();
+        return repository.findAll().stream().map(TrainerDto::from).toList();
     }
-    public trainer getbyId(int id)
+    public TrainerDto getbyId(int id)
     {
-        return dao.getbyId(id);
+        return TrainerDto.from(repository.findById(id).orElse(null));
     }
-    public trainer them(trainer user)
+    public TrainerDto them(trainer user)
     {
-        return dao.them(user);
+        user.setId(null);
+        return TrainerDto.from(repository.save(user));
     }
-    public trainer capnhat(int id,trainer user)
+    public TrainerDto capnhat(int id,trainer user)
     {
-        return dao.capnhat(id,user);
+        user.setId(id);
+        return TrainerDto.from(repository.existsById(id) ? repository.save(user) : user);
     }
     public void xoa(int id)
     {
-        dao.xoa(id);
-    }
-    public void login(String email,String password)
-    {
-
+        repository.deleteById(id);
     }
 }

@@ -2,41 +2,44 @@ package test.gymbooking.Controller;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import test.gymbooking.Service.usersServices;
+import test.gymbooking.dto.UserDto;
 import test.gymbooking.objects.users;
-
+import test.gymbooking.Common.BaseController;
+import test.gymbooking.Common.ApiResponse;
 import java.util.List;
 @RequestMapping("/users")
 @RestController
-public class usersController {
+public class usersController extends BaseController {
     private final usersServices se;
     public usersController(usersServices se)
     {
         this.se=se;
     }
     @GetMapping("/read")
-    public List<users>getAll()
+    public ApiResponse<List<UserDto>> getAll()
     {
-        return se.getAll();
+        return createSuccessResponse(se.getAll());
     }
     @GetMapping("/read/{id}")
-    public users getbyId( @PathVariable int id)
+    public ApiResponse<UserDto> getbyId( @PathVariable int id)
     {
-        return se.getbyId(id);
+        return createSuccessResponse(se.getbyId(id));
     }
     @PostMapping("/create")
-    public users them(@Valid @RequestBody users s)
+    public ApiResponse<UserDto> them(@Valid @RequestBody users s)
     {
-        return se.them(s);
+        return createSuccessResponse(se.them(s));
     }
     @PutMapping("/update/{id}")
-    public users capnhat( @PathVariable int id, @Valid @RequestBody users s)
+    public ApiResponse<UserDto> capnhat( @PathVariable int id, @Valid @RequestBody users s)
     {
-        return se.capnhat(id,s);
+        return createSuccessResponse(se.capnhat(id,s));
     }
     @DeleteMapping("/delete/{id}")
-    public void xoa(@PathVariable int id)
+    public ApiResponse<Void> xoa(@PathVariable int id)
     {
         se.xoa(id);
+        return createSuccessResponse(null);
     }
 
 //    @GetMapping("/search/{name}")

@@ -1,62 +1,70 @@
 package test.gymbooking.Service;
 
 import org.springframework.stereotype.Service;
-import test.gymbooking.Dao.Daoschedule;
+import org.springframework.transaction.annotation.Transactional;
+import test.gymbooking.dto.ScheduleDto;
 import test.gymbooking.objects.schedule;
-import test.gymbooking.payload.SlotResponse;
+import test.gymbooking.repository.ScheduleRepository;
 import java.util.List;
 @Service
 public class scheduleServices {
-    private final Daoschedule dao;
+    private final ScheduleRepository repository;
 
-    public scheduleServices(Daoschedule dao) {
-        this.dao = dao;
+    public scheduleServices(ScheduleRepository repository) {
+        this.repository = repository;
     }
-    public List<schedule> getAll()
+    public List<ScheduleDto> getAll()
     {
-        return dao.getAll();
+        return repository.findAll().stream().map(ScheduleDto::from).toList();
     }
-    public schedule getbyId(int id)
+    public ScheduleDto getbyId(int id)
     {
-        return dao.getbyId(id);
+        return ScheduleDto.from(getScheduleEntityById(id));
     }
-    public schedule them(schedule user)
+    schedule getScheduleEntityById(int id)
     {
-        return dao.them(user);
+        return repository.findById(id).orElse(null);
     }
-    public schedule capnhat(int id,schedule user)
+    public ScheduleDto them(schedule user)
     {
-        return dao.capnhat(id,user);
+        user.setId(null);
+        return ScheduleDto.from(repository.save(user));
+    }
+    public ScheduleDto capnhat(int id,schedule user)
+    {
+        user.setId(id);
+        return ScheduleDto.from(repository.existsById(id) ? repository.save(user) : user);
     }
     public void xoa(int id)
     {
-        dao.xoa(id);
+        repository.deleteById(id);
     }
-    public List<schedule> getbyTrainerId(int trainerId)
+    public List<ScheduleDto> getbyTrainerId(int trainerId)
     {
-        return dao.getbyTrainerId(trainerId);
+        return repository.findByTrainerId(trainerId).stream().map(ScheduleDto::from).toList();
     }
-     public List<schedule> getAvailableSlots(int trainerId)
+     public List<ScheduleDto> getAvailableSlots(int trainerId)
     {
-        return dao.getAvailableSlots(trainerId);
+        return repository.findByTrainerIdAndStatus(trainerId, "available").stream().map(ScheduleDto::from).toList();
     }
-       public List<schedule> getBookedSlots(int trainerId)
+       public List<ScheduleDto> getBookedSlots(int trainerId)
     {
-        return dao.getBookedSlots(trainerId);
+        return repository.findByTrainerIdAndStatus(trainerId, "booked").stream().map(ScheduleDto::from).toList();
     }
-    public schedule updateSlotStatus(int scheduleId,String status)
+    public ScheduleDto updateSlotStatus(int scheduleId,String status)
         {
-            schedule sch=dao.getbyId(scheduleId);
+            schedule sch = getScheduleEntityById(scheduleId);
             if(sch != null) {
                 sch.setStatus(status);
-                return dao.capnhat(scheduleId,sch);
+                return ScheduleDto.from(repository.save(sch));
             }
             return null;
         }
-    public SlotResponse createSlot(int trainerId, schedule request)
+    @Transactional
+    public ScheduleDto createSlot(int trainerId, schedule request)
     {
         // Check for time conflicts
-        if(dao.hasTimeConflict(trainerId, request.getStartTime(), request.getEndTime())) {
+        if(repository.hasTimeConflict(trainerId, request.getStartTime(), request.getEndTime())) {
             throw new RuntimeException("Time slot conflicts with existing schedule");
         }
 
@@ -66,17 +74,11 @@ public class scheduleServices {
         request.getEndTime(),
         "available"  // Default status
             );
-         schedule savedSchedule = dao.them(newSchedule);
-        return new SlotResponse(
-        savedSchedule.getId(),
-        savedSchedule.getTrainerId(),
-        savedSchedule.getStartTime(),
-        savedSchedule.getEndTime(),
-        savedSchedule.getStatus()
-    );
+         schedule savedSchedule = repository.save(newSchedule);
+        return ScheduleDto.from(savedSchedule);
     }
 
     public boolean checkConflict(int trainerId, java.time.LocalDateTime startTime, java.time.LocalDateTime endTime) {
-        return dao.hasTimeConflict(trainerId, startTime, endTime);
+        return repository.hasTimeConflict(trainerId, startTime, endTime);
     }
 }

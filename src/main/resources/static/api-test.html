@@ -264,30 +264,6 @@
 
   <script type="text/babel">
     const groups = {
-      Auth: [
-        {
-          title: "Login",
-          method: "POST",
-          path: "/auth/login",
-          fields: [
-            ["email", "email", "a@gmail.com"],
-            ["password", "text", "123456"]
-          ],
-          body: (v) => ({ email: v.email, password: v.password })
-        },
-        {
-          title: "Register",
-          method: "POST",
-          path: "/auth/register",
-          fields: [
-            ["name", "text", "Nguyen Van Test"],
-            ["email", "email", "test@gym.com"],
-            ["password", "text", "123456"],
-            ["role", "text", "user"]
-          ],
-          body: (v) => ({ name: v.name, email: v.email, password: v.password, role: v.role })
-        }
-      ],
       Users: [
         { title: "Get all users", method: "GET", path: "/users/read" },
         { title: "Get user by id", method: "GET", path: "/users/read/{id}", fields: [["id", "number", "1"]] },

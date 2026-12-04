@@ -3,80 +3,80 @@ package test.gymbooking.Controller;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import test.gymbooking.Service.scheduleServices;
-import test.gymbooking.Service.usersServices;
+import test.gymbooking.dto.ScheduleDto;
 import test.gymbooking.objects.schedule;
-import test.gymbooking.objects.users;
-import test.gymbooking.payload.SlotResponse;
-
+import test.gymbooking.Common.BaseController;
+import test.gymbooking.Common.ApiResponse;
 import java.util.List;
 @RestController
 @RequestMapping("/schedule")
-public class scheduleController {
+public class scheduleController extends BaseController {
     private final scheduleServices se;
     public scheduleController(scheduleServices se)
     {
         this.se=se;
     }
     @GetMapping("/read")
-    public List<schedule>getAll()
+    public ApiResponse<List<ScheduleDto>> getAll()
     {
-        return se.getAll();
+        return createSuccessResponse(se.getAll());
     }
     @GetMapping("/read/{id}")
-    public schedule getbyId( @PathVariable int id)
+    public ApiResponse<ScheduleDto> getbyId( @PathVariable int id)
     {
-        return se.getbyId(id);
+        return createSuccessResponse(se.getbyId(id));
     }
     @PostMapping("/create")
-    public schedule them(@Valid @RequestBody schedule s)
+    public ApiResponse<ScheduleDto> them(@Valid @RequestBody schedule s)
     {
-        return se.them(s);
+        return createSuccessResponse(se.them(s));
     }
     @PutMapping("/update/{id}")
-    public schedule capnhat( @PathVariable int id, @Valid @RequestBody schedule s)
+    public ApiResponse<ScheduleDto> capnhat( @PathVariable int id, @Valid @RequestBody schedule s)
     {
-        return se.capnhat(id,s);
+        return createSuccessResponse(se.capnhat(id,s));
     }
     @DeleteMapping("/delete/{id}")
-    public void xoa(@PathVariable int id)
+    public ApiResponse<Void> xoa(@PathVariable int id)
     {
         se.xoa(id);
+        return createSuccessResponse(null);
     }
     @PostMapping("/create/{userId}")
-    public SlotResponse createSlot(@PathVariable int userId, @Valid @RequestBody schedule slot)
+    public ApiResponse<ScheduleDto> createSlot(@PathVariable int userId, @Valid @RequestBody schedule slot)
     {
-            return se.createSlot(userId, slot);
+            return createSuccessResponse(se.createSlot(userId, slot));
     }
     @GetMapping("/trainer/{trainerId}")
-    public List<schedule> getbyTrainerId(@PathVariable int trainerId)
+    public ApiResponse<List<ScheduleDto>> getbyTrainerId(@PathVariable int trainerId)
     {
-        return se.getbyTrainerId(trainerId);
+        return createSuccessResponse(se.getbyTrainerId(trainerId));
     }
      @GetMapping("/trainer/{trainerId}/available")
-    public List<schedule> getAvailableSlots(@PathVariable int trainerId)
+    public ApiResponse<List<ScheduleDto>> getAvailableSlots(@PathVariable int trainerId)
     {
-        return se.getAvailableSlots(trainerId);
+        return createSuccessResponse(se.getAvailableSlots(trainerId));
     }
        @GetMapping("/trainer/{trainerId}/booked")
-     public List<schedule> getBookedSlots(@PathVariable int trainerId)
+     public ApiResponse<List<ScheduleDto>> getBookedSlots(@PathVariable int trainerId)
     {
-     return se.getBookedSlots(trainerId);
+     return createSuccessResponse(se.getBookedSlots(trainerId));
     }
      @PutMapping ("/updateStatus/{scheduleId}")
-    public schedule updateSlotStatus(@PathVariable int scheduleId, @RequestParam String status)
+    public ApiResponse<ScheduleDto> updateSlotStatus(@PathVariable int scheduleId, @RequestParam String status)
  {
-    return se.updateSlotStatus(scheduleId,status);
+    return createSuccessResponse(se.updateSlotStatus(scheduleId,status));
     }
 
     @GetMapping("/check-conflict/{trainerId}")
-    public boolean checkConflict(
+    public ApiResponse<Boolean> checkConflict(
             @PathVariable int trainerId,
             @RequestParam String startTime,
             @RequestParam String endTime) {
         try {
             java.time.LocalDateTime start = java.time.LocalDateTime.parse(startTime);
             java.time.LocalDateTime end = java.time.LocalDateTime.parse(endTime);
-            return se.checkConflict(trainerId, start, end);
+            return createSuccessResponse(se.checkConflict(trainerId, start, end));
         } catch (Exception e) {
             throw new RuntimeException("Invalid date format. Use: yyyy-MM-ddTHH:mm:ss");
         }
