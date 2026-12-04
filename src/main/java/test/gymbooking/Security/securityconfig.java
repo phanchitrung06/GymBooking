@@ -2,10 +2,12 @@ package test.gymbooking.Security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.Customizer;
@@ -15,21 +17,45 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import test.gymbooking.Security.Jwt.JwtAuthenticationFilter;
 
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Autowired;
+import test.gymbooking.Security.custom.CustomUserDetailsService;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class securityconfig {
 
-    @Bean
-    public UserDetailsService userDetailsService() {
-        UserDetails userDetails = org.springframework.security.core.userdetails.User.builder()
-                .username("admin")
-                .password("$2a$12$Ry4sc77biRo10exjBCMoPe2NJzsHiKH97mvTIwnyVgDzfIr.vTNRS")
-                .roles("ADMIN")
-                .build();
-        return new InMemoryUserDetailsManager(userDetails);
-    }
+    @Autowired
+    private CustomUserDetailsService userDetailsService;
 
+    // @Bean
+    // public UserDetailsService userDetailsService() {
+    //     UserDetails userDetails = org.springframework.security.core.userdetails.User.builder()
+    //             .username("admin")
+    //             .password("$2a$12$Ry4sc77biRo10exjBCMoPe2NJzsHiKH97mvTIwnyVgDzfIr.vTNRS")
+    //             .roles("ADMIN")
+    //             .build();
+    //     return new InMemoryUserDetailsManager(userDetails);
+    // }
+    @Bean
+    public  PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+    @Bean
+    public DaoAuthenticationProvider authenticationProvider() {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder());
+        return provider;
+    }
+      @Bean
+    public AuthenticationManager authenticationManager(HttpSecurity httpSecurity) {
+        return httpSecurity.getSharedObject(AuthenticationManagerBuilder.class)
+                .authenticationProvider(authenticationProvider())
+                .build();
+    }
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -38,6 +64,8 @@ public class securityconfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
+                     
+                        .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/api/v1/booking/**").permitAll()
                         .anyRequest().authenticated()
                 )
