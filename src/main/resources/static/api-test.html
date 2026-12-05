@@ -265,7 +265,7 @@
   <script type="text/babel">
     const groups = {
       Users: [
-        { title: "Get all users", method: "GET", path: "/users/read" },
+        { title: "Get all users", method: "GET", path: "/users/read?page={page}&size={size}", fields: [["page", "number", "0"], ["size", "number", "10"]] },
         { title: "Get user by id", method: "GET", path: "/users/read/{id}", fields: [["id", "number", "1"]] },
         {
           title: "Create user",
@@ -298,7 +298,7 @@
         { title: "Delete user", method: "DELETE", path: "/users/delete/{id}", fields: [["id", "number", "10"]] }
       ],
       Trainer: [
-        { title: "Get all trainers", method: "GET", path: "/trainer/read" },
+        { title: "Get all trainers", method: "GET", path: "/trainer/read?page={page}&size={size}", fields: [["page", "number", "0"], ["size", "number", "10"]] },
         { title: "Get trainer by id", method: "GET", path: "/trainer/read/{id}", fields: [["id", "number", "1"]] },
         {
           title: "Create trainer",
@@ -327,7 +327,7 @@
         { title: "Delete trainer", method: "DELETE", path: "/trainer/delete/{id}", fields: [["id", "number", "10"]] }
       ],
       Schedule: [
-        { title: "Get all schedules", method: "GET", path: "/schedule/read" },
+        { title: "Get all schedules", method: "GET", path: "/schedule/read?page={page}&size={size}", fields: [["page", "number", "0"], ["size", "number", "10"]] },
         { title: "Get schedule by id", method: "GET", path: "/schedule/read/{id}", fields: [["id", "number", "1"]] },
         {
           title: "Create schedule",
@@ -352,9 +352,9 @@
           ],
           body: (v) => ({ startTime: normalizeDateTime(v.startTime), endTime: normalizeDateTime(v.endTime) })
         },
-        { title: "Trainer schedules", method: "GET", path: "/schedule/trainer/{trainerId}", fields: [["trainerId", "number", "1"]] },
-        { title: "Available slots", method: "GET", path: "/schedule/trainer/{trainerId}/available", fields: [["trainerId", "number", "1"]] },
-        { title: "Booked slots", method: "GET", path: "/schedule/trainer/{trainerId}/booked", fields: [["trainerId", "number", "1"]] },
+        { title: "Trainer schedules", method: "GET", path: "/schedule/trainer/{trainerId}?page={page}&size={size}", fields: [["trainerId", "number", "1"], ["page", "number", "0"], ["size", "number", "10"]] },
+        { title: "Available slots", method: "GET", path: "/schedule/trainer/{trainerId}/available?page={page}&size={size}", fields: [["trainerId", "number", "1"], ["page", "number", "0"], ["size", "number", "10"]] },
+        { title: "Booked slots", method: "GET", path: "/schedule/trainer/{trainerId}/booked?page={page}&size={size}", fields: [["trainerId", "number", "1"], ["page", "number", "0"], ["size", "number", "10"]] },
         {
           title: "Update schedule status",
           method: "PUT",
@@ -375,7 +375,7 @@
         { title: "Delete schedule", method: "DELETE", path: "/schedule/delete/{id}", fields: [["id", "number", "10"]] }
       ],
       Booking: [
-        { title: "Get all bookings", method: "GET", path: "/booking/read" },
+        { title: "Get all bookings", method: "GET", path: "/booking/read?page={page}&size={size}", fields: [["page", "number", "0"], ["size", "number", "10"]] },
         { title: "Get booking by id", method: "GET", path: "/booking/read/{id}", fields: [["id", "number", "1"]] },
         {
           title: "Create booking",
@@ -395,8 +395,8 @@
           path: "/booking/reserve/{userId}/{scheduleId}",
           fields: [["userId", "number", "1"], ["scheduleId", "number", "1"]]
         },
-        { title: "Bookings by user", method: "GET", path: "/booking/user/{userId}", fields: [["userId", "number", "1"]] },
-        { title: "Bookings by schedule", method: "GET", path: "/booking/schedule/{scheduleId}", fields: [["scheduleId", "number", "1"]] },
+        { title: "Bookings by user", method: "GET", path: "/booking/user/{userId}?page={page}&size={size}", fields: [["userId", "number", "1"], ["page", "number", "0"], ["size", "number", "10"]] },
+        { title: "Bookings by schedule", method: "GET", path: "/booking/schedule/{scheduleId}?page={page}&size={size}", fields: [["scheduleId", "number", "1"], ["page", "number", "0"], ["size", "number", "10"]] },
         { title: "Cancel booking", method: "PUT", path: "/booking/cancel/{bookingId}", fields: [["bookingId", "number", "1"]] },
         {
           title: "Update booking",
@@ -566,7 +566,7 @@
         <div className="app">
           <aside className="sidebar">
             <div className="brand">GymBooking API</div>
-            <div className="sub">UI test nhanh cac endpoint dang co trong project.</div>
+            <div className="sub">UI test nhanh cac endpoint dang co trong project. Danh sach dung page (bat dau tu 0) va size (mac dinh 10, toi da 100).</div>
             <nav className="nav">
               {Object.keys(groups).map((name) => (
                 <button key={name} className={group === name ? "active" : ""} onClick={() => setGroup(name)}>

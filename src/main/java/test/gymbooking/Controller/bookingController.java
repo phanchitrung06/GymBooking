@@ -1,13 +1,16 @@
 package test.gymbooking.Controller;
 
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import test.gymbooking.Service.bookingServices;
 import test.gymbooking.dto.BookingDto;
 import test.gymbooking.objects.booking;
 import test.gymbooking.Common.BaseController;
-import java.util.List;
 import test.gymbooking.Common.ApiResponse;
+import test.gymbooking.Common.PageResponse;
 @RestController
 @RequestMapping("/booking")
 public class bookingController extends BaseController {
@@ -18,8 +21,9 @@ public class bookingController extends BaseController {
     }
 
     @GetMapping("/read")
-    public ApiResponse<List<BookingDto>> getAll() {
-        return createSuccessResponse(se.getAll());
+    public ApiResponse<PageResponse<BookingDto>> getAll(
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        return createSuccessResponse(PageResponse.from(se.getAll(pageable)));
     }
 
     @GetMapping("/read/{id}")
@@ -44,13 +48,17 @@ public class bookingController extends BaseController {
     }
 
     @GetMapping("/user/{userId}")
-    public ApiResponse<List<BookingDto>> getByUserId(@PathVariable int userId) {
-        return createSuccessResponse(se.getByUserId(userId));
+    public ApiResponse<PageResponse<BookingDto>> getByUserId(
+            @PathVariable int userId,
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        return createSuccessResponse(PageResponse.from(se.getByUserId(userId, pageable)));
     }
 
     @GetMapping("/schedule/{scheduleId}")
-    public ApiResponse<List<BookingDto>> getByScheduleId(@PathVariable int scheduleId) {
-        return createSuccessResponse(se.getByScheduleId(scheduleId));
+    public ApiResponse<PageResponse<BookingDto>> getByScheduleId(
+            @PathVariable int scheduleId,
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        return createSuccessResponse(PageResponse.from(se.getByScheduleId(scheduleId, pageable)));
     }
 
     @PostMapping("/reserve/{userId}/{scheduleId}")

@@ -2,10 +2,12 @@ package test.gymbooking.Service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import test.gymbooking.dto.ScheduleDto;
 import test.gymbooking.objects.schedule;
 import test.gymbooking.repository.ScheduleRepository;
-import java.util.List;
+
 @Service
 public class scheduleServices {
     private final ScheduleRepository repository;
@@ -13,9 +15,9 @@ public class scheduleServices {
     public scheduleServices(ScheduleRepository repository) {
         this.repository = repository;
     }
-    public List<ScheduleDto> getAll()
+    public Page<ScheduleDto> getAll(Pageable pageable)
     {
-        return repository.findAll().stream().map(ScheduleDto::from).toList();
+        return repository.findAll(pageable).map(ScheduleDto::from);
     }
     public ScheduleDto getbyId(int id)
     {
@@ -39,17 +41,17 @@ public class scheduleServices {
     {
         repository.deleteById(id);
     }
-    public List<ScheduleDto> getbyTrainerId(int trainerId)
+    public Page<ScheduleDto> getbyTrainerId(int trainerId, Pageable pageable)
     {
-        return repository.findByTrainerId(trainerId).stream().map(ScheduleDto::from).toList();
+        return repository.findByTrainerId(trainerId, pageable).map(ScheduleDto::from);
     }
-     public List<ScheduleDto> getAvailableSlots(int trainerId)
+     public Page<ScheduleDto> getAvailableSlots(int trainerId, Pageable pageable)
     {
-        return repository.findByTrainerIdAndStatus(trainerId, "available").stream().map(ScheduleDto::from).toList();
+        return repository.findByTrainerIdAndStatus(trainerId, "available", pageable).map(ScheduleDto::from);
     }
-       public List<ScheduleDto> getBookedSlots(int trainerId)
+       public Page<ScheduleDto> getBookedSlots(int trainerId, Pageable pageable)
     {
-        return repository.findByTrainerIdAndStatus(trainerId, "booked").stream().map(ScheduleDto::from).toList();
+        return repository.findByTrainerIdAndStatus(trainerId, "booked", pageable).map(ScheduleDto::from);
     }
     public ScheduleDto updateSlotStatus(int scheduleId,String status)
         {

@@ -1,13 +1,16 @@
 package test.gymbooking.Controller;
 
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import test.gymbooking.Service.scheduleServices;
 import test.gymbooking.dto.ScheduleDto;
 import test.gymbooking.objects.schedule;
 import test.gymbooking.Common.BaseController;
 import test.gymbooking.Common.ApiResponse;
-import java.util.List;
+import test.gymbooking.Common.PageResponse;
 @RestController
 @RequestMapping("/schedule")
 public class scheduleController extends BaseController {
@@ -17,9 +20,10 @@ public class scheduleController extends BaseController {
         this.se=se;
     }
     @GetMapping("/read")
-    public ApiResponse<List<ScheduleDto>> getAll()
+    public ApiResponse<PageResponse<ScheduleDto>> getAll(
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable)
     {
-        return createSuccessResponse(se.getAll());
+        return createSuccessResponse(PageResponse.from(se.getAll(pageable)));
     }
     @GetMapping("/read/{id}")
     public ApiResponse<ScheduleDto> getbyId( @PathVariable int id)
@@ -48,19 +52,25 @@ public class scheduleController extends BaseController {
             return createSuccessResponse(se.createSlot(userId, slot));
     }
     @GetMapping("/trainer/{trainerId}")
-    public ApiResponse<List<ScheduleDto>> getbyTrainerId(@PathVariable int trainerId)
+    public ApiResponse<PageResponse<ScheduleDto>> getbyTrainerId(
+            @PathVariable int trainerId,
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable)
     {
-        return createSuccessResponse(se.getbyTrainerId(trainerId));
+        return createSuccessResponse(PageResponse.from(se.getbyTrainerId(trainerId, pageable)));
     }
      @GetMapping("/trainer/{trainerId}/available")
-    public ApiResponse<List<ScheduleDto>> getAvailableSlots(@PathVariable int trainerId)
+    public ApiResponse<PageResponse<ScheduleDto>> getAvailableSlots(
+            @PathVariable int trainerId,
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable)
     {
-        return createSuccessResponse(se.getAvailableSlots(trainerId));
+        return createSuccessResponse(PageResponse.from(se.getAvailableSlots(trainerId, pageable)));
     }
        @GetMapping("/trainer/{trainerId}/booked")
-     public ApiResponse<List<ScheduleDto>> getBookedSlots(@PathVariable int trainerId)
+     public ApiResponse<PageResponse<ScheduleDto>> getBookedSlots(
+             @PathVariable int trainerId,
+             @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable)
     {
-     return createSuccessResponse(se.getBookedSlots(trainerId));
+     return createSuccessResponse(PageResponse.from(se.getBookedSlots(trainerId, pageable)));
     }
      @PutMapping ("/updateStatus/{scheduleId}")
     public ApiResponse<ScheduleDto> updateSlotStatus(@PathVariable int scheduleId, @RequestParam String status)

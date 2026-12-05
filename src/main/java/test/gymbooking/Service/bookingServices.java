@@ -2,12 +2,12 @@ package test.gymbooking.Service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import test.gymbooking.dto.BookingDto;
 import test.gymbooking.objects.booking;
 import test.gymbooking.objects.schedule;
 import test.gymbooking.repository.BookingRepository;
-
-import java.util.List;
 
 @Service
 public class bookingServices {
@@ -19,8 +19,8 @@ public class bookingServices {
         this.scheduleService = scheduleService;
     }
 
-    public List<BookingDto> getAll() {
-        return repository.findAll().stream().map(BookingDto::from).toList();
+    public Page<BookingDto> getAll(Pageable pageable) {
+        return repository.findAll(pageable).map(BookingDto::from);
     }
 
     public BookingDto getbyId(int id) {
@@ -41,12 +41,12 @@ public class bookingServices {
         repository.deleteById(id);
     }
 
-    public List<BookingDto> getByUserId(int userId) {
-        return repository.findByUserId(userId).stream().map(BookingDto::from).toList();
+    public Page<BookingDto> getByUserId(int userId, Pageable pageable) {
+        return repository.findByUserId(userId, pageable).map(BookingDto::from);
     }
 
-    public List<BookingDto> getByScheduleId(int scheduleId) {
-        return repository.findByScheduleId(scheduleId).stream().map(BookingDto::from).toList();
+    public Page<BookingDto> getByScheduleId(int scheduleId, Pageable pageable) {
+        return repository.findByScheduleId(scheduleId, pageable).map(BookingDto::from);
     }
 
     @Transactional

@@ -1,11 +1,12 @@
 package test.gymbooking.Service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import test.gymbooking.dto.TrainerDto;
 import test.gymbooking.objects.trainer;
 import test.gymbooking.repository.TrainerRepository;
 
-import java.util.List;
 @Service
 public class trainerServices {
     private final TrainerRepository repository;
@@ -13,9 +14,9 @@ public class trainerServices {
     public trainerServices(TrainerRepository repository) {
         this.repository = repository;
     }
-    public List<TrainerDto> getAll()
+    public Page<TrainerDto> getAll(Pageable pageable)
     {
-        return repository.findAll().stream().map(TrainerDto::from).toList();
+        return repository.findAll(pageable).map(TrainerDto::from);
     }
     public TrainerDto getbyId(int id)
     {

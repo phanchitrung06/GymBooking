@@ -3,15 +3,16 @@ package test.gymbooking.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import test.gymbooking.objects.schedule;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 public interface ScheduleRepository extends JpaRepository<schedule, Integer> {
-    List<schedule> findByTrainerId(int trainerId);
+    Page<schedule> findByTrainerId(int trainerId, Pageable pageable);
 
-    List<schedule> findByTrainerIdAndStatus(int trainerId, String status);
+    Page<schedule> findByTrainerIdAndStatus(int trainerId, String status, Pageable pageable);
 
     @Query("""
             select case when count(s) > 0 then true else false end

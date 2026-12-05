@@ -168,9 +168,31 @@ async function loadTrainers() {
 loadTrainers();
 
 /* ---- LOAD SCHEDULE ---- */
+let availableSlotPage = 0;
+const availableSlotPageSize = 10;
+
+function renderAvailableSlots(slots, trainerId) {
+  return slots.map(s => `
+    <div class="slot-card fade-in-up">
+      <div class="slot-time">
+        ${formatDateTime(s.startTime)} → ${formatDateTime(s.endTime)?.slice(12) || '...'}
+      </div>
+      <div class="slot-trainer">🏋️ HLV #${s.trainerId || trainerId}</div>
+      <div class="slot-date">ID Slot: #${s.scheduleId || s.id || '—'}</div>
+      <span class="slot-status status-available">● Còn Trống</span>
+      <div>
+        <button class="btn btn-fire btn-sm slot-book-btn" onclick="bookSlot(${s.scheduleId || s.id})">
+          Đặt Lịch Này
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
 async function loadAvailableSlots(trainerId) {
   const grid = document.getElementById('scheduleGrid');
   const input = document.getElementById('trainerIdInput');
+  const loadMoreButton = document.getElementById('loadMoreSlotsBtn');
   if (!grid) return;
 
   if (trainerId) {
@@ -187,36 +209,54 @@ async function loadAvailableSlots(trainerId) {
   document.getElementById('schedule')?.scrollIntoView({ behavior: 'smooth' });
 
   grid.innerHTML = `<div class="schedule-placeholder"><div class="placeholder-icon" style="animation:spin 1s linear infinite">⏳</div><p>Đang tải lịch trống...</p></div>`;
+  availableSlotPage = 0;
+  if (loadMoreButton) loadMoreButton.hidden = true;
 
   try {
-    const res = await fetch(`${API_BASE}/schedule/trainer/${trainerId}/available`);
+    const res = await fetch(`${API_BASE}/schedule/trainer/${trainerId}/available?page=0&size=${availableSlotPageSize}`);
     if (!res.ok) throw new Error();
-    const slots = await res.json();
+    const response = await res.json();
+    const page = response.result;
+    const slots = page?.content;
+    if (!Array.isArray(slots)) throw new Error('Invalid paginated schedule response');
 
     if (!slots.length) {
       grid.innerHTML = `<div class="schedule-placeholder"><div class="placeholder-icon">😔</div><p>Không có lịch trống cho HLV này.</p></div>`;
       return;
     }
 
-    grid.innerHTML = slots.map(s => `
-      <div class="slot-card fade-in-up">
-        <div class="slot-time">
-          ${formatDateTime(s.startTime)} → ${formatDateTime(s.endTime)?.slice(12) || '...'}
-        </div>
-        <div class="slot-trainer">🏋️ HLV #${s.trainerId || trainerId}</div>
-        <div class="slot-date">ID Slot: #${s.scheduleId || s.id || '—'}</div>
-        <span class="slot-status status-available">● Còn Trống</span>
-        <div>
-          <button class="btn btn-fire btn-sm slot-book-btn" onclick="bookSlot(${s.scheduleId || s.id})">
-            Đặt Lịch Này
-          </button>
-        </div>
-      </div>
-    `).join('');
+    availableSlotPage = page.page;
+    grid.innerHTML = renderAvailableSlots(slots, trainerId);
+    if (loadMoreButton) loadMoreButton.hidden = page.last;
   } catch {
     grid.innerHTML = `<div class="schedule-placeholder"><div class="placeholder-icon">⚠️</div><p>Không thể kết nối server. Hãy đảm bảo backend đang chạy tại port 8081.</p></div>`;
   }
 }
+
+document.getElementById('loadMoreSlotsBtn')?.addEventListener('click', async () => {
+  const trainerId = parseInt(document.getElementById('trainerIdInput')?.value);
+  const grid = document.getElementById('scheduleGrid');
+  const button = document.getElementById('loadMoreSlotsBtn');
+  if (!trainerId || !grid || !button) return;
+
+  button.disabled = true;
+  try {
+    const nextPage = availableSlotPage + 1;
+    const res = await fetch(`${API_BASE}/schedule/trainer/${trainerId}/available?page=${nextPage}&size=${availableSlotPageSize}`);
+    if (!res.ok) throw new Error();
+    const response = await res.json();
+    const page = response.result;
+    if (!Array.isArray(page?.content)) throw new Error('Invalid paginated schedule response');
+
+    grid.insertAdjacentHTML('beforeend', renderAvailableSlots(page.content, trainerId));
+    availableSlotPage = page.page;
+    button.hidden = page.last;
+  } catch {
+    showToast('Không thể tải thêm lịch. Vui lòng thử lại.', 'error');
+  } finally {
+    button.disabled = false;
+  }
+});
 
 async function bookSlot(scheduleId) {
   const user = JSON.parse(localStorage.getItem('gymuser') || 'null');

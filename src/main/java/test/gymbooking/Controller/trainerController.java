@@ -1,13 +1,16 @@
 package test.gymbooking.Controller;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 import test.gymbooking.Service.trainerServices;
 import test.gymbooking.dto.TrainerDto;
 import test.gymbooking.objects.trainer;
 import test.gymbooking.Common.BaseController;
 import test.gymbooking.Common.ApiResponse;
+import test.gymbooking.Common.PageResponse;
 
-import java.util.List;
 @RequestMapping("/trainer")
 @RestController
 public class trainerController extends BaseController  {
@@ -17,9 +20,10 @@ public class trainerController extends BaseController  {
         this.se=se;
     }
     @GetMapping("/read")
-    public ApiResponse<List<TrainerDto>> getAll()
+    public ApiResponse<PageResponse<TrainerDto>> getAll(
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable)
     {
-        return createSuccessResponse(se.getAll());
+        return createSuccessResponse(PageResponse.from(se.getAll(pageable)));
     }
     @GetMapping("/read/{id}")
     public ApiResponse<TrainerDto> getbyId( @PathVariable int id)
