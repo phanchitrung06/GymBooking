@@ -9,4 +9,6 @@ public interface BookingRepository extends JpaRepository<booking, Integer> {
     Page<booking> findByUserId(int userId, Pageable pageable);
 
     Page<booking> findByScheduleId(int scheduleId, Pageable pageable);
+
+    boolean existsByScheduleIdAndStatus(int scheduleId, String status);
 }

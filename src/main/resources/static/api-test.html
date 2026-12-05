@@ -276,10 +276,9 @@
             ["name", "text", "User Test"],
             ["email", "email", "user10@gym.com"],
             ["password", "text", "123456"],
-            ["ngaytao", "date", "2026-05-27"],
-            ["role", "text", "user"]
+            ["ngaytao", "date", "2026-05-27"]
           ],
-          body: (v) => ({ id: Number(v.id), name: v.name, email: v.email, password: v.password, ngaytao: v.ngaytao, role: v.role })
+          body: (v) => ({ id: Number(v.id), name: v.name, email: v.email, password: v.password, ngaytao: v.ngaytao })
         },
         {
           title: "Update user",
@@ -290,10 +289,21 @@
             ["name", "text", "User Updated"],
             ["email", "email", "user10@gym.com"],
             ["password", "text", "123456"],
-            ["ngaytao", "date", "2026-05-27"],
-            ["role", "text", "user"]
+            ["ngaytao", "date", "2026-05-27"]
           ],
-          body: (v) => ({ name: v.name, email: v.email, password: v.password, ngaytao: v.ngaytao, role: v.role })
+          body: (v) => ({ name: v.name, email: v.email, password: v.password, ngaytao: v.ngaytao })
+        },
+        {
+          title: "Assign user role",
+          method: "PUT",
+          path: "/users/role/{id}",
+          fields: [
+            ["id", "number", "1"],
+            ["role", "text", "TRAINER"],
+            ["exp", "text", "5 years"],
+            ["giatien", "number", "300000"]
+          ],
+          body: (v) => ({ role: v.role, exp: v.exp, giatien: Number(v.giatien) })
         },
         { title: "Delete user", method: "DELETE", path: "/users/delete/{id}", fields: [["id", "number", "10"]] }
       ],
@@ -329,18 +339,6 @@
       Schedule: [
         { title: "Get all schedules", method: "GET", path: "/schedule/read?page={page}&size={size}", fields: [["page", "number", "0"], ["size", "number", "10"]] },
         { title: "Get schedule by id", method: "GET", path: "/schedule/read/{id}", fields: [["id", "number", "1"]] },
-        {
-          title: "Create schedule",
-          method: "POST",
-          path: "/schedule/create",
-          fields: [
-            ["trainerId", "number", "1"],
-            ["startTime", "datetime-local", "2026-05-27T09:00"],
-            ["endTime", "datetime-local", "2026-05-27T10:00"],
-            ["status", "text", "available"]
-          ],
-          body: (v) => ({ trainerId: Number(v.trainerId), startTime: normalizeDateTime(v.startTime), endTime: normalizeDateTime(v.endTime), status: v.status })
-        },
         {
           title: "Create available slot",
           method: "POST",
@@ -378,18 +376,6 @@
         { title: "Get all bookings", method: "GET", path: "/booking/read?page={page}&size={size}", fields: [["page", "number", "0"], ["size", "number", "10"]] },
         { title: "Get booking by id", method: "GET", path: "/booking/read/{id}", fields: [["id", "number", "1"]] },
         {
-          title: "Create booking",
-          method: "POST",
-          path: "/booking/create",
-          fields: [
-            ["userId", "number", "1"],
-            ["scheduleId", "number", "1"],
-            ["status", "text", "confirmed"],
-            ["createdAt", "date", "2026-05-27"]
-          ],
-          body: (v) => ({ userId: Number(v.userId), scheduleId: Number(v.scheduleId), status: v.status, createdAt: v.createdAt })
-        },
-        {
           title: "Reserve slot",
           method: "POST",
           path: "/booking/reserve/{userId}/{scheduleId}",
@@ -397,21 +383,7 @@
         },
         { title: "Bookings by user", method: "GET", path: "/booking/user/{userId}?page={page}&size={size}", fields: [["userId", "number", "1"], ["page", "number", "0"], ["size", "number", "10"]] },
         { title: "Bookings by schedule", method: "GET", path: "/booking/schedule/{scheduleId}?page={page}&size={size}", fields: [["scheduleId", "number", "1"], ["page", "number", "0"], ["size", "number", "10"]] },
-        { title: "Cancel booking", method: "PUT", path: "/booking/cancel/{bookingId}", fields: [["bookingId", "number", "1"]] },
-        {
-          title: "Update booking",
-          method: "PUT",
-          path: "/booking/update/{id}",
-          fields: [
-            ["id", "number", "1"],
-            ["userId", "number", "1"],
-            ["scheduleId", "number", "1"],
-            ["status", "text", "cancelled"],
-            ["createdAt", "date", "2026-05-27"]
-          ],
-          body: (v) => ({ userId: Number(v.userId), scheduleId: Number(v.scheduleId), status: v.status, createdAt: v.createdAt })
-        },
-        { title: "Delete booking", method: "DELETE", path: "/booking/delete/{id}", fields: [["id", "number", "10"]] }
+        { title: "Cancel booking", method: "PUT", path: "/booking/cancel/{bookingId}", fields: [["bookingId", "number", "1"]] }
       ],
       Manual: [
         {

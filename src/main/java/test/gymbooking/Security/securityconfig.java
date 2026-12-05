@@ -15,6 +15,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
 import test.gymbooking.Security.Jwt.JwtAuthenticationFilter;
 
 import org.springframework.security.authentication.AuthenticationManager;
@@ -22,6 +23,9 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import test.gymbooking.Exception.CustomAccessDeniedHandler;
+import test.gymbooking.Exception.CustomAuthenticationEntryPoint;
 import test.gymbooking.Security.custom.CustomUserDetailsService;
 @Configuration
 @EnableWebSecurity
@@ -30,7 +34,10 @@ public class securityconfig {
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
-
+    @Autowired
+    private  CustomAuthenticationEntryPoint authenticationEntryPoint;
+    @Autowired
+    private  CustomAccessDeniedHandler accessDeniedHandler;
     // @Bean
     // public UserDetailsService userDetailsService() {
     //     UserDetails userDetails = org.springframework.security.core.userdetails.User.builder()
@@ -44,6 +51,7 @@ public class securityconfig {
     public  PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+    
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
@@ -59,18 +67,22 @@ public class securityconfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
+            JwtAuthenticationFilter jwtAuthenticationFilter
+           ) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
-                     
+                        .requestMatchers(HttpMethod.POST, "/users/create").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
-                        .requestMatchers("/api/v1/booking/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler)
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

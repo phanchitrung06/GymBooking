@@ -4,9 +4,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import test.gymbooking.dto.ScheduleDto;
 import test.gymbooking.objects.schedule;
 import test.gymbooking.repository.ScheduleRepository;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
 
 @Service
 public class scheduleServices {
@@ -27,15 +31,13 @@ public class scheduleServices {
     {
         return repository.findById(id).orElse(null);
     }
-    public ScheduleDto them(schedule user)
-    {
-        user.setId(null);
-        return ScheduleDto.from(repository.save(user));
-    }
     public ScheduleDto capnhat(int id,schedule user)
     {
-        user.setId(id);
-        return ScheduleDto.from(repository.existsById(id) ? repository.save(user) : user);
+        schedule existingSchedule = repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Schedule not found"));
+        existingSchedule.setStartTime(user.getStartTime());
+        existingSchedule.setEndTime(user.getEndTime());
+        return ScheduleDto.from(repository.save(existingSchedule));
     }
     public void xoa(int id)
     {
@@ -63,17 +65,17 @@ public class scheduleServices {
             return null;
         }
     @Transactional
-    public ScheduleDto createSlot(int trainerId, schedule request)
+        public ScheduleDto createSlot(int trainerId, LocalDateTime startTime, LocalDateTime endTime)
     {
         // Check for time conflicts
-        if(repository.hasTimeConflict(trainerId, request.getStartTime(), request.getEndTime())) {
+            if(repository.hasTimeConflict(trainerId, startTime, endTime)) {
             throw new RuntimeException("Time slot conflicts with existing schedule");
         }
 
         schedule newSchedule = new schedule(
         trainerId,
-        request.getStartTime(),
-        request.getEndTime(),
+            startTime,
+            endTime,
         "available"  // Default status
             );
          schedule savedSchedule = repository.save(newSchedule);
