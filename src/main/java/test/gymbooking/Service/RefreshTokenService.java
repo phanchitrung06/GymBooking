@@ -4,7 +4,6 @@ import test.gymbooking.objects.RefreshToken;
 import test.gymbooking.objects.users;
 import test.gymbooking.repository.AuthUserRepository;
 import test.gymbooking.repository.RefreshTokenRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,7 +14,6 @@ import java.util.UUID;
 
 
 @Service
-@RequiredArgsConstructor
 public class RefreshTokenService {
 
     @Value("${jwt.refresh-expiration}")
@@ -25,18 +23,24 @@ public class RefreshTokenService {
 
     private final AuthUserRepository authUserRepository;
 
+    public RefreshTokenService(
+            RefreshTokenRepository refreshTokenRepository,
+            AuthUserRepository authUserRepository) {
+        this.refreshTokenRepository = refreshTokenRepository;
+        this.authUserRepository = authUserRepository;
+    }
+
     @Transactional
     public RefreshToken createRefreshToken(Integer userId) {
         users user = authUserRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not exist!"));
 
         refreshTokenRepository.deleteAllByUserId(userId);
 
-        RefreshToken refreshToken = RefreshToken.builder()
-                .user(user)
-                .token(UUID.randomUUID().toString())
-                .expiryDate(Instant.now().plusMillis(refreshTokenExpirationMs))
-                .revoked(false)
-                .build();
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setUser(user);
+        refreshToken.setToken(UUID.randomUUID().toString());
+        refreshToken.setExpiryDate(Instant.now().plusMillis(refreshTokenExpirationMs));
+        refreshToken.setRevoked(false);
         return refreshTokenRepository.save(refreshToken);
     }
 

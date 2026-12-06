@@ -42,7 +42,12 @@ public class usersServices {
     }
     public UserDto them(users user)
     {
+        String normalizedEmail = user.getEmail().trim().toLowerCase();
+        if (repository.findByEmail(normalizedEmail).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
+        }
         user.setId(null);
+        user.setEmail(normalizedEmail);
         user.setRole("USER");
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return UserDto.from(repository.save(user));

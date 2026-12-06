@@ -34,7 +34,7 @@ public class usersController extends BaseController {
         return createSuccessResponse(se.getbyId(id));
     }
     @PostMapping("/create")
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<UserDto> them(@Valid @RequestBody users s)
     {
         return createSuccessResponse(se.them(s));
