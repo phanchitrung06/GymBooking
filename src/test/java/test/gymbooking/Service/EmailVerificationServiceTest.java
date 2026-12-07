@@ -14,8 +14,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 import test.gymbooking.Redis.RedisService;
+import test.gymbooking.objects.users;
 import test.gymbooking.repository.UserRepository;
 
+import java.sql.Date;
+import java.time.LocalDate;
 import java.util.Properties;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -101,5 +104,19 @@ class EmailVerificationServiceTest {
         assertThatThrownBy(() -> service.verify("USER@example.com", "654321"))
                 .isInstanceOf(ResponseStatusException.class)
                 .matches(error -> ((ResponseStatusException) error).getStatusCode() == HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void verifySetsRegistrationDateWhenSavingUser() {
+        ReflectionTestUtils.setField(service, "objectMapper", new ObjectMapper());
+        when(redisService.getString("email-verification:pending:user@example.com"))
+                .thenReturn("{\"name\":\"Test\",\"email\":\"user@example.com\",\"passwordHash\":\"hash\"}");
+        when(redisService.getString("email-verification:code:user@example.com")).thenReturn("123456");
+        when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.empty());
+        when(userRepository.save(any(users.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service.verify("user@example.com", "123456");
+
+        assertThat(result.ngaytao()).isEqualTo(Date.valueOf(LocalDate.now()));
     }
 }

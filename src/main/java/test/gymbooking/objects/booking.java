@@ -20,17 +20,17 @@ public class booking {
     @Column(name = "id")
     private Integer id;
 
-    @Column(name = "userId")
+    @Column(name = "user_id")
     private int userId;
 
-    @Column(name = "scheduleId")
+    @Column(name = "schedule_id")
     private int scheduleId;
 
     @Column(name = "status")
     private String status;
 
     @Temporal(TemporalType.DATE)
-    @Column(name = "createAt")
+    @Column(name = "ngaytao")
     private Date createdAt;
 
     public booking() {

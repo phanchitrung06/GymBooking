@@ -46,13 +46,13 @@ class BookingServicesTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("User not found");
 
-        verify(scheduleService, never()).getScheduleEntityById(12);
+        verify(scheduleService, never()).getScheduleEntityByIdForUpdate(12);
     }
 
     @Test
     void createBookingRequiresAnExistingSchedule() {
         when(userRepository.existsById(7)).thenReturn(true);
-        when(scheduleService.getScheduleEntityById(12)).thenReturn(null);
+        when(scheduleService.getScheduleEntityByIdForUpdate(12)).thenReturn(null);
 
         assertThatThrownBy(() -> service.createBooking(7, 12))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -64,7 +64,7 @@ class BookingServicesTest {
     @Test
     void createBookingRejectsUnavailableSchedules() {
         when(userRepository.existsById(7)).thenReturn(true);
-        when(scheduleService.getScheduleEntityById(12))
+        when(scheduleService.getScheduleEntityByIdForUpdate(12))
                 .thenReturn(new schedule(12, 3, LocalDateTime.now().plusHours(1),
                         LocalDateTime.now().plusHours(2), "booked"));
 
@@ -78,7 +78,7 @@ class BookingServicesTest {
     @Test
     void createBookingRejectsSchedulesThatHaveAlreadyStarted() {
         when(userRepository.existsById(7)).thenReturn(true);
-        when(scheduleService.getScheduleEntityById(12))
+        when(scheduleService.getScheduleEntityByIdForUpdate(12))
                 .thenReturn(new schedule(12, 3, LocalDateTime.now().minusMinutes(1),
                         LocalDateTime.now().plusMinutes(59), "available"));
 
@@ -92,7 +92,7 @@ class BookingServicesTest {
     @Test
     void createBookingConfirmsTheBookingAndMarksTheScheduleBooked() {
         when(userRepository.existsById(7)).thenReturn(true);
-        when(scheduleService.getScheduleEntityById(12))
+        when(scheduleService.getScheduleEntityByIdForUpdate(12))
                 .thenReturn(new schedule(12, 3, LocalDateTime.now().plusHours(1),
                         LocalDateTime.now().plusHours(2), "available"));
         booking savedBooking = new booking(5, 7, 12, "confirmed", null);
@@ -112,7 +112,7 @@ class BookingServicesTest {
         schedule existingSchedule = new schedule(12, 3, LocalDateTime.now().plusHours(1),
                 LocalDateTime.now().plusHours(2), "booked");
         when(bookingRepository.findById(5)).thenReturn(Optional.of(confirmedBooking));
-        when(scheduleService.getScheduleEntityById(12)).thenReturn(existingSchedule);
+        when(scheduleService.getScheduleEntityByIdForUpdate(12)).thenReturn(existingSchedule);
         when(bookingRepository.existsByScheduleIdAndStatus(12, "confirmed")).thenReturn(false);
 
         service.cancelBooking(5);
@@ -137,7 +137,7 @@ class BookingServicesTest {
     void cancelBookingKeepsScheduleBookedWhenAnotherConfirmedBookingExists() {
         booking confirmedBooking = new booking(5, 7, 12, "confirmed", null);
         when(bookingRepository.findById(5)).thenReturn(Optional.of(confirmedBooking));
-        when(scheduleService.getScheduleEntityById(12))
+        when(scheduleService.getScheduleEntityByIdForUpdate(12))
                 .thenReturn(new schedule(12, 3, LocalDateTime.now().plusHours(1),
                         LocalDateTime.now().plusHours(2), "booked"));
         when(bookingRepository.existsByScheduleIdAndStatus(12, "confirmed")).thenReturn(true);

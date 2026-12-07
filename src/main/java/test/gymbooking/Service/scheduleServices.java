@@ -85,4 +85,7 @@ public class scheduleServices {
     public boolean checkConflict(int trainerId, java.time.LocalDateTime startTime, java.time.LocalDateTime endTime) {
         return repository.hasTimeConflict(trainerId, startTime, endTime);
     }
+    public schedule getScheduleEntityByIdForUpdate(int id) {
+    return repository.findByIdForUpdate(id).orElse(null);
+        }
 }

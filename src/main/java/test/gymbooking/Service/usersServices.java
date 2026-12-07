@@ -30,7 +30,7 @@ public class usersServices {
         this.passwordEncoder = passwordEncoder;
         this.trainerRepository = trainerRepository;
     }
-    @Cacheable(value = "user", key = "'all:' + #root.args[0].pageNumber + ':' + #root.args[0].pageSize + ':' + #root.args[0].sort", unless = "#result==null")
+    @Cacheable(value = "user", key = "'v2:all:' + #root.args[0].pageNumber + ':' + #root.args[0].pageSize + ':' + #root.args[0].sort", unless = "#result==null")
     public Page<UserDto> getAll(Pageable pageable)
     {
         return repository.findAll(pageable).map(UserDto::from);
@@ -40,6 +40,7 @@ public class usersServices {
     {
         return UserDto.from(repository.findById(id).orElse(null));
     }
+    @CacheEvict(value = "user", allEntries = true)
     public UserDto them(users user)
     {
         String normalizedEmail = user.getEmail().trim().toLowerCase();
@@ -52,6 +53,7 @@ public class usersServices {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return UserDto.from(repository.save(user));
     }
+    @CacheEvict(value = "user", allEntries = true)
     public UserDto capnhat(int id,users user)
     {
         users existingUser = repository.findById(id).orElse(null);
@@ -98,6 +100,7 @@ public class usersServices {
         existingUser.setRole(role);
         return UserDto.from(repository.save(existingUser));
     }
+    @CacheEvict(value = "user", allEntries = true)
     public void xoa(int id)
     {
          repository.deleteById(id);
@@ -109,4 +112,5 @@ public class usersServices {
             Thread.currentThread().interrupt();
         }
     }
+
 }

@@ -6,7 +6,11 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import test.gymbooking.objects.schedule;
-
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.util.Optional;
 import java.time.LocalDateTime;
 
 public interface ScheduleRepository extends JpaRepository<schedule, Integer> {
@@ -25,4 +29,8 @@ public interface ScheduleRepository extends JpaRepository<schedule, Integer> {
             @Param("trainerId") int trainerId,
             @Param("startTime") LocalDateTime startTime,
             @Param("endTime") LocalDateTime endTime);
+
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("select s from schedule s where s.id = :id")
+        Optional<schedule> findByIdForUpdate(@Param("id") int id);
 }

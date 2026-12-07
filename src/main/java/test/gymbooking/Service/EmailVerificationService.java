@@ -19,6 +19,7 @@ import test.gymbooking.repository.UserRepository;
 
 import java.security.SecureRandom;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -106,6 +107,7 @@ public class EmailVerificationService {
         user.setEmail(normalizedEmail);
         user.setPassword(pending.passwordHash());
         user.setRole("USER");
+        user.setNgaytao(java.sql.Date.valueOf(LocalDate.now()));
         users saved = userRepository.save(user);
 
         redisService.delete(pendingKey(normalizedEmail));

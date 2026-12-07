@@ -17,10 +17,10 @@ public class schedule {
     @Column(name = "id")
     private Integer id;
 
-    @Column(name = "trainerId")
+    @Column(name = "trainer_id")
     private int trainerId;
 
-    @Column(name = "startime")
+    @Column(name = "starttime")
     private LocalDateTime startTime;
 
     @Column(name = "endtime")

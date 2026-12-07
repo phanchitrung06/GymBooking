@@ -46,7 +46,7 @@ public class bookingServices {
             throw new IllegalArgumentException("User not found");
         }
 
-        schedule sch = scheduleService.getScheduleEntityById(scheduleId);
+      schedule sch = scheduleService.getScheduleEntityByIdForUpdate(scheduleId);
         if (sch == null) {
             throw new IllegalArgumentException("Schedule not found");
         }
@@ -82,7 +82,7 @@ public class bookingServices {
             throw new IllegalStateException("Only confirmed bookings can be cancelled");
         }
 
-        schedule sch = scheduleService.getScheduleEntityById(bk.getScheduleId());
+       schedule sch = scheduleService.getScheduleEntityByIdForUpdate(bk.getScheduleId());
         if (sch == null) {
             throw new IllegalStateException("Booking schedule not found");
         }
